@@ -13,7 +13,7 @@ php artisan migrate --seed
 php artisan serve
 ```
 
-Open `http://logistics.test` through the configured WAMP virtual host. Alternatively, run `php artisan serve` and open `http://127.0.0.1:8000`. The seeded local administrator is `admin@mbl.test` with password `password`. Change or remove these demo credentials before deployment.
+Open `http://logistics.test` through the configured WAMP virtual host. Alternatively, run `php artisan serve` and open `http://127.0.0.1:8000`. The seeded local administrator is Khoo Hooi Ping (`admin@mbl.test`) with password `password`. Change or remove these demo credentials before deployment.
 
 ## Features
 
@@ -25,4 +25,4 @@ Open `http://logistics.test` through the configured WAMP virtual host. Alternati
 - Spatie roles: `admin`, `operations`, `finance`, and `viewer`. Permissions are seeded by `DatabaseSeeder`.
 - Dashboard metrics for shipment and invoice activity.
 
-Re-run `php artisan db:seed` to create the demo administrator, roles, permissions, and sample shipment/invoice records.
+Run `php artisan db:seed` to create the demo administrator, roles, permissions, and sample shipment/invoice records. Seed the sample data separately with `php artisan db:seed --class=ShipmentSeeder` or `php artisan db:seed --class=InvoiceSeeder`; the invoice seeder ensures its linked sample shipment exists.

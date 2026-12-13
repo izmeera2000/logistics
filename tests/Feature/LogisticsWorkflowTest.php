@@ -6,6 +6,7 @@ use App\Models\Invoice;
 use App\Models\Shipment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class LogisticsWorkflowTest extends TestCase
@@ -94,6 +95,22 @@ class LogisticsWorkflowTest extends TestCase
         ])->assertRedirect(route('dashboard'));
 
         $this->assertAuthenticated();
+    }
+
+    public function test_seeder_updates_existing_admin_name_without_changing_password(): void
+    {
+        $admin = User::factory()->create([
+            'name' => 'Old Admin Name',
+            'email' => 'admin@mbl.test',
+            'password' => 'existing-password',
+        ]);
+
+        $this->seed();
+
+        $admin->refresh();
+        $this->assertSame('Khoo Hooi Ping', $admin->name);
+        $this->assertTrue(Hash::check('existing-password', $admin->password));
+        $this->assertTrue($admin->hasRole('admin'));
     }
 
     public function test_viewer_can_read_shipments_but_cannot_manage_them(): void
