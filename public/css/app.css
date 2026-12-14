@@ -67,6 +67,33 @@
     margin-left: 3px;
 }
 
+.table.table-hover > tbody > tr {
+    cursor: pointer;
+    transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.table.table-hover > tbody > tr:hover > *,
+.table.table-hover > tbody > tr:focus-within > * {
+    --bs-table-bg-state: #e6f7fb;
+    background-color: #e6f7fb;
+}
+
+.table.table-hover > tbody > tr:hover,
+.table.table-hover > tbody > tr:focus-within {
+    box-shadow: inset 3px 0 0 #06b6d4;
+}
+
+[data-theme="dark"] .table.table-hover > tbody > tr:hover > *,
+[data-theme="dark"] .table.table-hover > tbody > tr:focus-within > * {
+    --bs-table-bg-state: #1b2149;
+    background-color: #1b2149;
+}
+
+[data-theme="dark"] .table.table-hover > tbody > tr:hover,
+[data-theme="dark"] .table.table-hover > tbody > tr:focus-within {
+    box-shadow: inset 3px 0 0 #06b6d4;
+}
+
 .amount-cell {
     font-variant-numeric: tabular-nums;
     font-weight: 600;
