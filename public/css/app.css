@@ -73,7 +73,14 @@
 
 .table.table-hover > tbody > tr:hover > *,
 .table.table-hover > tbody > tr:focus-within > * {
+    --bs-table-color-state: #0c4a6e;
+    color: #0c4a6e;
     box-shadow: inset 0 0 0 9999px #e6f7fb;
+}
+
+.table.table-hover > tbody > tr:hover > * .text-muted,
+.table.table-hover > tbody > tr:focus-within > * .text-muted {
+    color: #155e75 !important;
 }
 
 .table.table-hover > tbody > tr:hover > :first-child,
@@ -83,7 +90,14 @@
 
 [data-theme="dark"] .table.table-hover > tbody > tr:hover > *,
 [data-theme="dark"] .table.table-hover > tbody > tr:focus-within > * {
+    --bs-table-color-state: #ecfeff;
+    color: #ecfeff;
     box-shadow: inset 0 0 0 9999px #163443;
+}
+
+[data-theme="dark"] .table.table-hover > tbody > tr:hover > * .text-muted,
+[data-theme="dark"] .table.table-hover > tbody > tr:focus-within > * .text-muted {
+    color: #a5f3fc !important;
 }
 
 [data-theme="dark"] .table.table-hover > tbody > tr:hover > :first-child,
