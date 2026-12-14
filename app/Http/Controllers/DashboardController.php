@@ -30,8 +30,8 @@ class DashboardController extends Controller
             'inTransitCount' => Shipment::where('status', 'in_transit')->count(),
             'invoiceCount' => Invoice::count(),
             'outstandingTotal' => Invoice::whereIn('status', ['unpaid', 'overdue'])->sum('total'),
-            'recentShipments' => Shipment::latest()->limit(5)->get(),
-            'recentInvoices' => Invoice::with('shipment')->latest()->limit(5)->get(),
+            'recentShipments' => Shipment::latest()->orderByDesc('id')->limit(5)->get(),
+            'recentInvoices' => Invoice::with('shipment')->latest()->orderByDesc('id')->limit(5)->get(),
             'shipmentStatusCounts' => Shipment::query()
                 ->selectRaw('status, COUNT(*) as total')
                 ->groupBy('status')

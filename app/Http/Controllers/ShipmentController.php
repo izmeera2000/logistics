@@ -3,10 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Shipment;
-use App\Models\ShipmentEvent;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -26,6 +25,7 @@ class ShipmentController extends Controller
             }))
             ->when(in_array($status, ['in_transit', 'arrived', 'delivered', 'delayed'], true), fn ($query) => $query->where('status', $status))
             ->latest()
+            ->orderByDesc('id')
             ->paginate(10)
             ->withQueryString();
 
@@ -34,7 +34,7 @@ class ShipmentController extends Controller
 
     public function create(): View
     {
-        return view('shipments.form', ['shipment' => new Shipment()]);
+        return view('shipments.form', ['shipment' => new Shipment]);
     }
 
     public function store(Request $request): RedirectResponse

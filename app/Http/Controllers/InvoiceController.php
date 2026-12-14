@@ -20,6 +20,7 @@ class InvoiceController extends Controller
                     ->orWhere('bill_to', 'like', "%{$search}%");
             }))
             ->latest()
+            ->orderByDesc('id')
             ->paginate(10)
             ->withQueryString();
 

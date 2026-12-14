@@ -13,9 +13,7 @@ class InvoiceSeeder extends Seeder
      */
     public function run(): void
     {
-        if (! Shipment::query()->where('house_bl_number', 'HBL-MBL-26041')->exists()) {
-            $this->call(ShipmentSeeder::class);
-        }
+        $this->call(ShipmentSeeder::class);
 
         $shipment = Shipment::query()
             ->where('house_bl_number', 'HBL-MBL-26041')
@@ -83,6 +81,38 @@ class InvoiceSeeder extends Seeder
                     ...$invoiceData,
                     'shipment_id' => $shipment->id,
                     'bill_to' => $shipment->consignee,
+                ],
+            );
+        }
+
+        $statuses = ['paid', 'unpaid', 'overdue'];
+
+        foreach (range(44, 93) as $sequence) {
+            $shipment = Shipment::query()
+                ->where('house_bl_number', sprintf('HBL-MBL-26%03d', $sequence))
+                ->firstOrFail();
+            $status = $statuses[$sequence % count($statuses)];
+            $subtotal = 28000 + ($sequence * 1379);
+            $taxRate = 18;
+            $taxAmount = round($subtotal * $taxRate / 100, 2);
+
+            Invoice::firstOrCreate(
+                ['invoice_number' => sprintf('MBL-GST-2026-%04d', $sequence)],
+                [
+                    'type' => $sequence % 2 === 0 ? 'gst' : 'tax',
+                    'shipment_id' => $shipment->id,
+                    'bill_to' => $shipment->consignee,
+                    'gstin' => sprintf('C%09d', $sequence),
+                    'issue_date' => now()->subDays($status === 'overdue' ? 45 : 5)->toDateString(),
+                    'due_date' => $status === 'overdue'
+                        ? now()->subDays(15)->toDateString()
+                        : now()->addDays(25)->toDateString(),
+                    'subtotal' => $subtotal,
+                    'tax_rate' => $taxRate,
+                    'tax_amount' => $taxAmount,
+                    'total' => $subtotal + $taxAmount,
+                    'status' => $status,
+                    'notes' => 'Freight and destination handling charges.',
                 ],
             );
         }

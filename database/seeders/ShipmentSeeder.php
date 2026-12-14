@@ -103,5 +103,66 @@ class ShipmentSeeder extends Seeder
                 ]);
             }
         }
+
+        $carriers = ['Maersk Line', 'CMA CGM', 'COSCO Shipping', 'Evergreen Marine'];
+        $origins = [
+            ['port' => 'Port of Shanghai', 'country' => 'China'],
+            ['port' => 'Port Klang', 'country' => 'Malaysia'],
+            ['port' => 'Port of Singapore', 'country' => 'Singapore'],
+            ['port' => 'Port of Busan', 'country' => 'South Korea'],
+            ['port' => 'Port of Yokohama', 'country' => 'Japan'],
+        ];
+        $consignees = [
+            'Meridian Homeware Sdn. Bhd.',
+            'Harbor Industrial Supplies Sdn. Bhd.',
+            'Pacific Trading Sdn. Bhd.',
+            'Summit Electronics Sdn. Bhd.',
+            'Crescent Manufacturing Sdn. Bhd.',
+        ];
+        $statuses = ['in_transit', 'arrived', 'delayed', 'delivered'];
+
+        foreach (range(44, 93) as $sequence) {
+            $status = $statuses[$sequence % count($statuses)];
+            $origin = $origins[$sequence % count($origins)];
+
+            if (in_array($status, ['arrived', 'delivered'], true)) {
+                $eta = now()->subDays(1 + ($sequence % 6));
+                $etd = $eta->copy()->subDays(4 + ($sequence % 12));
+            } else {
+                $etd = now()->subDays(2 + ($sequence % 8));
+                $eta = now()->addDays(3 + ($sequence % 14));
+            }
+
+            $shipmentData = [
+                'mbl_number' => sprintf('MSCU260%06d', $sequence),
+                'house_bl_number' => sprintf('HBL-MBL-26%03d', $sequence),
+                'port_of_loading' => $origin['port'],
+                'origin' => $origin['country'],
+                'etd' => $etd->toDateString(),
+                'eta' => $eta->toDateString(),
+                'product_description' => 'Commercial freight shipment '.$sequence,
+                'carrier' => $carriers[$sequence % count($carriers)],
+                'warehouse' => 'Westport Distribution Centre',
+                'warehouse_address' => 'Port Klang, Selangor',
+                'transporter' => 'BlueRoute Logistics',
+                'consignee' => $consignees[$sequence % count($consignees)],
+                'status' => $status,
+            ];
+
+            $additionalShipment = Shipment::firstOrCreate(
+                ['house_bl_number' => $shipmentData['house_bl_number']],
+                $shipmentData,
+            );
+
+            if (! $additionalShipment->events()->exists()) {
+                $additionalShipment->events()->create([
+                    'user_id' => User::query()->where('email', 'admin@mbl.test')->value('id'),
+                    'status' => $status,
+                    'location' => $origin['port'],
+                    'description' => 'Shipment milestone recorded.',
+                    'occurred_at' => now()->subDays($sequence % 7),
+                ]);
+            }
+        }
     }
 }
